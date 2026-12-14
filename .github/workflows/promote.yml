@@ -1,0 +1,22 @@
+name: promote
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promote uploaded page to index.html
+        run: |
+          shopt -s nullglob
+          files=(*-index.html)
+          if [ ${#files[@]} -eq 0 ]; then echo "nothing to promote"; exit 0; fi
+          rm -f index.html
+          git mv "${files[0]}" index.html
+          git add -A
+          git -c user.name=tawaf -c user.email=tawaf@users.noreply.github.com commit -m "promote uploaded page"
+          git push
